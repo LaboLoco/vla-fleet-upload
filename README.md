@@ -93,3 +93,7 @@ given for an SNR of 15 dB for all robots.
 - "Failures labeled" means that the edge drops failures before training; "failures not labeled" means that
   it trains on everything it receives.
 - Each result is the average of three runs (seeds 0, 1 and 2).
+
+## License
+
+MIT, see `LICENSE`.
