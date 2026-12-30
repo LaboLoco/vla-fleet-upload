@@ -1,4 +1,4 @@
-"""Fig. 1 of the paper (fleet simulation). Writes figures/fleet.pdf and prints every number."""
+"""Fig. 3 of the paper (fleet simulation). Writes figures/fleet.pdf and prints every number."""
 import json, statistics as st, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path.insert(0, str(H))
@@ -10,7 +10,7 @@ num = lambda v: f"{v + (1e-6 if v > 0 else -1e-6):+.1f}".replace("-", "\u2212")
 cal, tig = {}, {}
 for r in json.load(open(R / "calib.json")): cal.setdefault((r["method"], r["cap"], r["train_on_failures"]), []).append(r)
 for r in json.load(open(R / "tight.json")): tig.setdefault((r["method"], r["train_on_failures"]), []).append(r)
-for r in json.load(open(R / "taxonomy.json")) + json.load(open(R / "same_sched.json")) + json.load(open(R / "outcome_robot.json")) + [x for x in json.load(open(R / "rule.json")) if x["test"] == "parts"]:
+for r in json.load(open(R / "taxonomy.json")) + json.load(open(R / "same_sched.json")) + json.load(open(R / "outcome_robot.json")) + json.load(open(R / "nolabel.json")) + [x for x in json.load(open(R / "rule.json")) if x["test"] == "parts"]:
     if r["setting"] == "calib": cal.setdefault((r["method"], r["cap"], r["train_on_failures"]), []).append(r)
     if r["setting"] == "tight": tig.setdefault((r["method"], r["train_on_failures"]), []).append(r)
 gain = lambda x: mean(100 * (r["experienced"] - r["init"]) for r in x)
@@ -30,7 +30,7 @@ ROWS = [("Data reduction", [("compress_pf", "Lossy compression (4\u00d7)")]),
                             ("utility_pf", "Training loss"), ("takeover_low", "Event: takeover"), ("trigger_pf", "Event: takeover or failure")]),
         ("Uplink scheduling", [("coordinated", "Coordinated reporting"), ("offshift", "Periodic"), ("aoi", "Deadline"), ("all_pf", "Proportional fair"),
                                ("maxweight", "Channel and buffer"), ("tccn_clip", "Learning-aware: uncertainty"), ("tccn_ep", "Learning-aware: training loss")])]
-ROWS.append(("Uploading by outcome and channel", [("outcome_robot", "Outcome-based selection"), ("outcome_channel", "Outcome-and-channel upload (ours)"), ("outcome_channel_comp", "\u2003with compression (ours)")]))
+ROWS.append(("Uploading by outcome and channel", [("outcome_robot", "Outcome-based selection"), ("outcome_channel", "Outcome-and-channel upload (ours)"), ("outcome_channel_comp", "\u2003with compression (ours)"), ("outcome_channel_nolabel", "\u2003without success check (ours)")]))
 # (a) larger uplink and (b) tight uplink: change in the fleet success rate; (c) tight uplink: takeovers uploaded
 fig = plt.figure(figsize=(7.1, 3.45)); LW = 0.25; t = fig.add_axes((0.0, 0.115, LW, 0.785))
 la = fig.add_axes((LW, 0.115, 0.258, 0.785), sharey=t); lb = fig.add_axes((LW + 0.283, 0.115, 0.258, 0.785), sharey=t); r = fig.add_axes((0.815, 0.115, 0.18, 0.785), sharey=t); y = 0; G = {}

@@ -5,7 +5,7 @@ from multiprocessing import Pool
 from fleetsim import Config, run
 from taxonomy import BASE
 NET = {"larger": (dict(r_data=70, cap=300), (1, 2, 4, 6.5, 12), (False, True)), "tight": (dict(mode="247", r_data=200, cap=150), (1, 2, 4, 6.5), (False,))}
-M = ["all_pf", "compress_pf", "dual_pf", "takeover_low", "tccn_ep", "outcome_channel"]
+M = ["all_pf", "compress_pf", "dual_pf", "takeover_low", "tccn_ep", "outcome_robot", "outcome_channel"]
 
 
 def job(a):

@@ -1,4 +1,4 @@
-"""Every method with the tight uplink of Fig. 1b: 20 robots working around the clock at 200 Mbps
+"""Every method with the tight uplink of Fig. 3b: 20 robots working around the clock at 200 Mbps
 per robot on a 150 Mbps cell. Failures labeled or not, three seeds. Writes results/tight.json."""
 import itertools, json
 from multiprocessing import Pool

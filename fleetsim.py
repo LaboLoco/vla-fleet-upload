@@ -146,6 +146,8 @@ METHODS = {
     "outcome_first_pf": Method("outcome_first_pf", admit="nofail", unit="aware", prio="trigger", sched="pf", evict="lowest"),
     "outcome_first_comp_pf": Method("outcome_first_comp_pf", admit="nofail", unit="aware", prio="trigger", sched="pf", evict="lowest", compress=True),
     "outcome_channel": Method("outcome_channel", admit="nofail", unit="aware", prio="trigger", sched="value", evict="lowest"),
+    # without a success check: only takeovers (corrected parts), Eq. (1); every takeover counts as a correction
+    "outcome_channel_nolabel": Method("outcome_channel_nolabel", admit="takeover", unit="aware", prio="trigger", sched="value", evict="lowest"),
     # the rule on the robots alone (new-task arm `outcome`): whole trajectories, uplink shared equally
     "outcome_robot": Method("outcome_robot", admit="nofail", unit="episode", prio="trigger", sched="rr", evict="lowest"),
     "outcome_channel_comp": Method("outcome_channel_comp", admit="nofail", unit="aware", prio="trigger", sched="value", evict="lowest", compress=True),

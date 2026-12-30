@@ -1,4 +1,4 @@
-"""Fig. 3: network resources. (a, b) uplink capacity of the cell with the traffic of the tight uplink (results/robust.json);
+"""Fig. 4: network resources. (a, b) uplink capacity of the cell with the traffic of the tight uplink (results/robust.json);
 (c, d) inference rate per robot (results/inference_rate.json). Writes figures/network.pdf and prints every value."""
 import json, statistics as st, collections, sys
 from pathlib import Path

@@ -15,8 +15,8 @@ NumPy 2.5 and Matplotlib 3.11.
 The `results/` folder holds the raw results used in the article. To redraw the figures from them:
 
 ```bash
-python fig_fleet.py      # Fig. 1, writes figures/fleet.pdf and prints every value
-python fig_network.py    # Fig. 3, writes figures/network.pdf and prints every value
+python fig_fleet.py      # Fig. 3, writes figures/fleet.pdf and prints every value
+python fig_network.py    # Fig. 4, writes figures/network.pdf and prints every value
 ```
 
 To run the simulations again, run the scripts below. Each writes one file in `results/`. One run (one method,
@@ -25,22 +25,24 @@ parallel. Run `inference_rate.py` after `taxonomy.py` and `same_sched.py`, since
 
 | Script | What it runs | Used for |
 |---|---|---|
-| `calib.py` | All methods, larger uplink (300 Mbps) and a 150 Mbps cell | Fig. 1a |
-| `tight.py` | All methods, tight uplink | Fig. 1b, 1c |
-| `taxonomy.py` | More methods, including outcome-and-channel upload, in both uplinks and with new situations | Fig. 1, new situations |
-| `same_sched.py` | Data selection methods with proportional fair scheduling | Fig. 1 |
-| `outcome_robot.py` | Outcome-based selection | Fig. 1 |
-| `rule.py` | Outcome-and-channel upload with compression and other variants | Fig. 1 |
-| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Fig. 3a, 3b, Section IV-E |
-| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 3c, 3d, Section IV-F |
-| `ablation.py` | Corrected parts and the scheduler of Eq. (1) added one at a time; similar SNRs within each group | Section IV-E |
-| `robot_filter.py` | Lossy compression and learning-aware scheduling with failures filtered on the robots | Section IV-E |
-| `half_value_and_snr.py` | A corrected part worth half of the whole takeover; similar SNRs within each group | Section IV-E |
-| `events.py` | New situations that appear during deployment | Section IV-C |
-| `sweep.py` | One-factor sweeps (number of robots, data rate, overlap); not reported in the article | |
+| `calib.py` | All methods, larger uplink (300 Mbps) and a 150 Mbps cell | Fig. 3a |
+| `tight.py` | All methods, tight uplink | Fig. 3b, 3c |
+| `taxonomy.py` | More methods, including outcome-and-channel upload, in both uplinks and with new situations | Fig. 3 |
+| `same_sched.py` | Data selection methods with proportional fair scheduling | Fig. 3 |
+| `outcome_robot.py` | Outcome-based selection | Fig. 3 |
+| `rule.py` | Outcome-and-channel upload with compression and other variants | Fig. 3 |
+| `nolabel.py` | Outcome-and-channel upload without a success check | Fig. 3 |
+| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Fig. 4a, 4b, Sections III-B and III-D |
+| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 4c, 4d, Section IV |
+| `ablation.py` | Corrected parts and the scheduler of Eq. (1) added one at a time; similar SNRs within each group, with shared situations | Sections III-C and III-D |
+| `half_value_and_snr.py` | A corrected part worth 70%, 50% or 30% of the whole takeover; similar SNRs within each group, with shared situations | Section III-C |
+| `review_checks.py` | No transfer between situations; each group with its own situations and similar SNRs, with and without transfer; corrected parts with proportional fair scheduling instead of Eq. (1) | Section III-D |
+| `robot_filter.py` | Lossy compression and learning-aware scheduling with failures filtered on the robots | not reported in the article |
+| `events.py` | New situations that appear during deployment | not reported in the article |
+| `sweep.py` | One-factor sweeps (number of robots, data rate, overlap) | not reported in the article |
 
 `fleetsim.py` is the simulator. `python fleetsim.py` runs a short demonstration. The method names in the code
-map to the labels of Fig. 1 in `fig_fleet.py`. The code also contains an earlier situation-aware design
+map to the labels of Fig. 3 in `fig_fleet.py`. The code also contains an earlier situation-aware design
 (`ours`, `ours_*`, `oracle`) that the article mentions but does not show, since it did not perform better.
 
 ## Settings used in the article
@@ -83,7 +85,7 @@ given for an SNR of 15 dB for all robots.
 
 **Methods.**
 
-- Lossy compression makes the video four times smaller, and a compressed trajectory helps the model 80% as
+- Lossy compression makes the whole trajectory four times smaller, and a compressed trajectory helps the model 80% as
   much as the original.
 - Uncertainty is one minus the current success rate in the situation of the trajectory, plus Gaussian noise
   with a standard deviation of 0.15.
@@ -92,7 +94,15 @@ given for an SNR of 15 dB for all robots.
 - Training loss is 1.0 for a takeover, 0.8 for a failure and 0.1 for a success.
 - "Failures labeled" means that the edge drops failures before training; "failures not labeled" means that
   it trains on everything it receives.
-- Each result is the average of three runs (seeds 0, 1 and 2).
+- Outcome-and-channel upload without a success check sends only takeovers. In the simulation every takeover
+  corrects the robot, so a robot that knows when an operator took over also knows which trajectories are
+  takeovers.
+- When inference alone needs more airtime than the cell has, no training data is sent in that step, and the
+  robots are assumed to keep working.
+- Each result is the average of three runs (seeds 0, 1 and 2). The random draw of a takeover happens only
+  after a failure and uses the same random stream as the channels, situations and trajectory lengths, so runs of
+  different methods with the same seed can see different later channels and situations. Differences between methods are
+  therefore not paired.
 
 ## License
 

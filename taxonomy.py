@@ -1,4 +1,4 @@
-"""More methods of Fig. 1 (selection, event-based, coordinated reporting, channel and buffer, outcome-based
+"""More methods of Fig. 3 (selection, event-based, coordinated reporting, channel and buffer, outcome-based
 selection and outcome-and-channel upload) in the settings of calib.py, tight.py and events.py. Writes results/taxonomy.json."""
 import itertools, json, os
 from dataclasses import replace
