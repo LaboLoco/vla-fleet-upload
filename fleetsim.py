@@ -51,9 +51,10 @@ class Config:
     transfer: float = 0.01
     retrain_h: float = 4.0
     recipe: str = "bc"             # "bc" (corrections) or "recap" (advantage-conditioned)
-    # Our post-training runs (SmolVLA on LIBERO, 3 seeds): fine-tuning on only failures cut success from
-    # 58% to 44%; uploading everything (43% failures) cut it to 51%. The harm follows the share
-    # of failures in a situation's new data, not their count.
+    # Our post-training runs (SmolVLA on LIBERO): fine-tuning on only failures cut success from
+    # 58% to 44%; uploading everything (43% failures) cut it to 51%. fail_harm was fit on the first
+    # three runs; the five runs of Fig. 2b give 57.9% to 44.1% and 50.0%. No run was held out.
+    # The harm follows the share of failures in a situation's new data, not their count.
     # Default: the edge trainer drops failures by their outcome label for every method, so
     # failures only waste airtime. With train_on_failures=True it trains on all it receives.
     train_on_failures: bool = False
