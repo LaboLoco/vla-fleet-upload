@@ -63,5 +63,5 @@ for k, (y0, _, _, sh) in G.items():
     r.text(sh + 2.5, y0, f"{sh:.0f}%", va="center", fontsize=8.1, color=INK, fontweight="bold" if sh == bs else "normal", zorder=3)
 for a in (la, lb, r): a.set_ylim(y - 0.45, -0.5); a.tick_params(labelleft=False)
 [t.spines[k].set_visible(False) for k in t.spines]; t.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
-[r.axvline(v, color="#E9E9E9", lw=0.5, zorder=0) for v in (25, 50, 75)]; r.set_xlim(0, 132); r.set_xticks([0, 50, 100]); r.set_xlabel("Takeovers uploaded (%)", fontsize=8.6); r.set_title("(c) Tight uplink", pad=19, fontsize=9.4); r.tick_params(labelsize=8.4)
+[r.axvline(v, color="#E9E9E9", lw=0.5, zorder=0) for v in (25, 50, 75)]; r.set_xlim(0, 146); r.set_xticks([0, 50, 100]); r.set_xlabel("Takeovers uploaded (%)", fontsize=8.6); r.set_title("(c) Tight uplink", pad=19, fontsize=9.4); r.tick_params(labelsize=8.4)
 O.mkdir(exist_ok=True); fig.savefig(O / "fleet.pdf", bbox_inches="tight", pad_inches=0.02); plt.close(fig)
