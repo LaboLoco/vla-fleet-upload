@@ -1,20 +1,26 @@
-# Fleet simulation: robots uploading training data over a shared wireless uplink
+# Uploading robot training data over a shared wireless uplink: fleet simulation and post-training experiments
 
-This repository holds the fleet simulation of the IEEE Network article on uploading robot data for
-post-training vision-language-action (VLA) models at the wireless edge. It simulates 20 robots that share
-the uplink of one cell. It estimates how the task success rate of the robots' model changes with the
-trajectories that reach the edge, for each upload method and network setting.
+This repository holds the code and results of the article "Toward Self-Improving VLA Robot Fleets: Sharing the
+Wireless Uplink Between Collaborative Inference and Post-Training". It has two parts:
+
+- **Fleet simulation** (the files in this folder). It simulates 20 robots that share the uplink of one cell and
+  estimates how the task success rate of the robots' model changes with the trajectories that reach the edge, for
+  each upload method and network setting (Figs. 3 to 5).
+- **Post-training experiments** (`posttraining/`). They post-train the SmolVLA model on the LIBERO benchmark to
+  measure what uploaded data is worth to a real vision-language-action (VLA) model (Fig. 2).
 
 ## Requirements
 
-Python 3.10 or later with NumPy and Matplotlib (`pip install -r requirements.txt`). We used Python 3.12,
-NumPy 2.5 and Matplotlib 3.11.
+The fleet simulation and all figure scripts need Python 3.10 or later with NumPy, SciPy and Matplotlib
+(`pip install -r requirements.txt`). We used Python 3.12, NumPy 2.5 and Matplotlib 3.11. The post-training
+experiments also need a GPU, LeRobot 0.7.1 and LIBERO, as described below.
 
 ## Reproducing the results
 
-The `results/` folder holds the raw results used in the article. To redraw the figures from them:
+The `results/` and `posttraining/` folders hold the raw results used in the article. To redraw the figures from them:
 
 ```bash
+python fig_training.py   # Fig. 2, writes figures/training.pdf and prints every value
 python fig_fleet.py      # Figs. 3 and 4, writes figures/fleet_larger.pdf and figures/fleet_tight.pdf and prints every value
 python fig_inference.py  # Fig. 5, writes figures/inference.pdf and prints every value, including those the text quotes
 ```
@@ -48,7 +54,20 @@ parallel. Run `inference_rate.py` after `taxonomy.py` and `same_sched.py`, since
 map to the labels of Figs. 3 and 4 in `fig_fleet.py`. The code also contains an earlier situation-aware design
 (`ours`, `ours_*`, `oracle`) that the article mentions but does not show, since it did not perform better.
 
-## Settings used in the article
+## Post-training experiments
+
+The folder `posttraining/` holds the code and the result files of the three tests in Fig. 2. The runs used
+SmolVLA with LeRobot 0.7.1 on Slurm clusters with one GPU each. The job scripts (`*.sbatch`) keep the layout of
+our clusters: replace `/path/to/net27` with your working folder and `YOUR_ACCOUNT` with your Slurm account.
+The trained models and the recorded videos are not included.
+
+| Folder | Test in Fig. 2 | Contents |
+|---|---|---|
+| `posttraining/data_reduction/` | Data reduction | Scripts that compress, downsample or select frames of the LIBERO videos, train SmolVLA on each version and evaluate it; `results/` holds the evaluation of every run, and `DESIGN.md` the plan |
+| `posttraining/trajectory_type/` | Trajectory type | The success rates of the runs that add takeovers, successes, demonstrations, a random mix or failures (`b1_replicate.json`); results only |
+| `posttraining/new_tasks/` | New tasks | Scripts that train a base model on ten tasks, record its attempts with and without the operator, compute what each upload method delivers (`nt_deliver.py`), fine-tune and evaluate; `splits.json` holds the task splits, `deliver/` what each method uploaded, `results/` every evaluation, and `DESIGN.md` the plan, fixed before the runs, with every later change noted |
+
+## Settings of the fleet simulation
 
 **Fleet.** 20 robots in four groups of five. Each trajectory lasts 60 to 180 seconds and belongs to one of 500
 situations. Half of the situations occur in all groups and half in only one group, and within each half the

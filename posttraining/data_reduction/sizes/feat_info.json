@@ -1,0 +1,26 @@
+{
+ "images": 2744,
+ "episodes": 10,
+ "shape": [
+  64,
+  960
+ ],
+ "encoder_frozen": true,
+ "rel_rms_error_8bit": 0.011636237613856792,
+ "kb_per_image": {
+  "ref video": 3.7473137755102037,
+  "16-bit raw": 122.88,
+  "16-bit lossless": 73.66031341107872,
+  "8-bit raw": 61.44,
+  "8-bit lossless": 43.18023469387755,
+  "8-bit lossless, change from previous frame": 35.7005335276968
+ },
+ "times_ref": {
+  "ref video": 1.0,
+  "16-bit raw": 32.79148941384543,
+  "16-bit lossless": 19.656830952473342,
+  "8-bit raw": 16.395744706922716,
+  "8-bit lossless": 11.522983470472386,
+  "8-bit lossless, change from previous frame": 9.526966693050973
+ }
+}
