@@ -32,8 +32,8 @@ parallel. Run `inference_rate.py` after `taxonomy.py` and `same_sched.py`, since
 | `outcome_robot.py` | Outcome-based selection | Fig. 3 |
 | `rule.py` | Outcome-and-channel upload with compression and other variants | Fig. 3 |
 | `nolabel.py` | Outcome-and-channel upload without a success check | Fig. 3 |
-| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Fig. 4a, 4b, Sections III-B and III-D |
-| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 4c, 4d, Section IV |
+| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Fig. 4a, Sections III-B and III-D |
+| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 4b, 4c, Section IV |
 | `ablation.py` | Corrected parts and the scheduler of Eq. (1) added one at a time; similar SNRs within each group, with shared situations | Sections III-C and III-D |
 | `half_value_and_snr.py` | A corrected part worth 70%, 50% or 30% of the whole takeover; similar SNRs within each group, with shared situations | Section III-C |
 | `review_checks.py` | No transfer between situations; each group with its own situations and similar SNRs, with and without transfer; corrected parts with proportional fair scheduling instead of Eq. (1) | Section III-D |
