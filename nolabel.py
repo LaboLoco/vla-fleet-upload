@@ -1,4 +1,4 @@
-"""Our rule without a success/failure check (takeovers only, corrected parts, Eq. (1)), for the failures-not-labeled case of Fig. 3. Writes results/nolabel.json."""
+"""Our rule without a success/failure check (takeovers only, corrected parts, Eq. (1)), for the failures-not-labeled case of Figs. 3 and 4. Writes results/nolabel.json."""
 import json
 from multiprocessing import Pool
 from taxonomy import GRID, job

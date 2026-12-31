@@ -1,5 +1,5 @@
 """Every method with 20 robots in 8-hour shifts, 70 Mbps each, on a 300 Mbps cell (the larger uplink of
-Fig. 3a) and on a 150 Mbps cell, with failures labeled (the edge drops them) or not (the edge trains on
+Fig. 3) and on a 150 Mbps cell, with failures labeled (the edge drops them) or not (the edge trains on
 everything received), three seeds. Includes the earlier situation-aware design ("ours*", "oracle"),
 which the paper only mentions. Writes results/calib.json."""
 import itertools, json, os

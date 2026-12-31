@@ -1,9 +1,10 @@
-"""Fig. 3 of the paper (fleet simulation). Writes figures/fleet.pdf and prints every number."""
+"""Figs. 3 and 4 of the article (fleet simulation with the larger and the tight uplink). Writes figures/fleet_larger.pdf and
+figures/fleet_tight.pdf and prints every number. The article shows representative existing methods; --all draws every method."""
 import json, statistics as st, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path.insert(0, str(H))
 from figstyle import *
-R, O, mean = H / "results", H / "figures", st.mean
+R, O, mean = H / "results", H / "figures", st.mean; O.mkdir(exist_ok=True)
 INK, GRAY, BLUE, ORANGE = "#222222", "#6B6B6B", "#2B6CA3", "#D9742B"
 plt.rcParams.update({"ytick.major.size": 0, "axes.grid": False, "axes.linewidth": 0.6, "axes.edgecolor": "#555555"})
 num = lambda v: f"{v + (1e-6 if v > 0 else -1e-6):+.1f}".replace("-", "\u2212")
@@ -25,43 +26,58 @@ def strip(axs, y, text):
 
 
 # ---------------------------------------------------------------- fleet simulation
-ROWS = [("Data reduction", [("compress_pf", "Lossy compression (4\u00d7)")]),
+FULL = [("Data reduction", [("compress_pf", "Lossy compression (4\u00d7)")]),
         ("Data selection", [("similar_1", "Similarity"), ("dual_pf", "Uncertainty"), ("info_pf", "Information gain"), ("balance_own", "Distribution"), ("coverage_pf", "Coverage"),
                             ("utility_pf", "Training loss"), ("takeover_low", "Event: takeover"), ("trigger_pf", "Event: takeover or failure")]),
         ("Uplink scheduling", [("coordinated", "Coordinated reporting"), ("offshift", "Periodic"), ("aoi", "Deadline"), ("all_pf", "Proportional fair"),
                                ("maxweight", "Channel and buffer"), ("tccn_clip", "Learning-aware: uncertainty"), ("tccn_ep", "Learning-aware: training loss")])]
-ROWS.append(("Uploading by outcome and channel", [("outcome_robot", "Outcome-based selection"), ("outcome_channel", "Outcome-and-channel upload (ours)"), ("outcome_channel_comp", "\u2003with compression (ours)"), ("outcome_channel_nolabel", "\u2003without success check (ours)")]))
-# (a) larger uplink and (b) tight uplink: change in the fleet success rate; (c) tight uplink: takeovers uploaded
-fig = plt.figure(figsize=(7.1, 4.0)); LW = 0.27; t = fig.add_axes((0.0, 0.115, LW, 0.785))
-la = fig.add_axes((LW, 0.115, 0.25, 0.785), sharey=t); lb = fig.add_axes((LW + 0.275, 0.115, 0.25, 0.785), sharey=t); r = fig.add_axes((0.825, 0.115, 0.17, 0.785), sharey=t); y = 0; G = {}
+# the article shows one existing method for each category of its Table I; --all draws every simulated method
+PAPER = [("Data reduction", [("compress_pf", "Lossy compression (4\u00d7)")]),
+         ("Data selection", [("coverage_pf", "Diversity"), ("dual_pf", "Uncertainty"), ("utility_pf", "Training loss"), ("takeover_low", "Event: takeover")]),
+         ("Uplink scheduling", [("offshift", "Periodic"), ("all_pf", "Proportional fair"), ("maxweight", "Channel and buffer"), ("tccn_ep", "Learning-aware: training loss")])]
+ALL = "--all" in sys.argv; ROWS = list(FULL if ALL else PAPER)
+ROWS.append(("By outcome and channel", [("outcome_robot", "Outcome-based selection"), ("outcome_channel", "Outcome-and-channel upload (ours)"), ("outcome_channel_comp", "\u2003with compression (ours)")] + ([("outcome_channel_nolabel", "\u2003without success check (ours)")] if ALL else [])))
+UNITS = sum(1 + len(r) for _, r in ROWS); FH = 0.95 + 0.128 * UNITS; FB, FA = 0.46 / FH, 1 - 0.86 / FH      # figure height and the axes box, in fractions
+# One chart per uplink: change in the fleet success rate with failures labeled and not labeled,
+# and, for the tight uplink, the share of takeovers uploaded as a third column of numbers.
+G = {}
 for h, rows in ROWS:
-    strip((t, la, lb, r), y, h); y += 1
     for k, lab in rows:
         assert len(cal[k, 300, False]) == len(cal[k, 300, True]) == len(tig[k, False]) == len(tig[k, True]) == 3, k
-        G[k] = (y, (gain(cal[k, 300, False]), gain(cal[k, 300, True])), (gain(tig[k, False]), gain(tig[k, True])), 100 * mean(x["tk_share"] for x in tig[k, False]))
-        t.text(0.05, y, lab, va="center", ha="left", fontsize=8.7, color=INK, transform=t.get_yaxis_transform())
-        print(f"{h:18s} {lab:34s} larger {G[k][1][0]:+.2f} {G[k][1][1]:+.2f}  tight {G[k][2][0]:+.2f} {G[k][2][1]:+.2f}  takeovers {G[k][3]:.1f}"); y += 1
-XL, XN1, XN2 = (-5.5, 8.0), 6.05, 7.85
-for ax, col, title in ((la, 1, "(a) Larger uplink"), (lb, 2, "(b) Tight uplink")):
-    best = (max(v[col][0] for v in G.values()), max(v[col][1] for v in G.values()))
-    for k, v in G.items():
-        y0, (d, u) = v[0], v[col]
-        ax.plot([u, d], [y0, y0], color="#BDBDBD", lw=1.6, zorder=2, solid_capstyle="round")
-        same = abs(d - u) < .15      # draw equal values as a square inside a larger circle
-        ax.plot(d, y0, "o", ms=8.2 if same else 5.8, mfc=BLUE, mec="white", mew=0.5, zorder=3); ax.plot(u, y0, "s", ms=3.9 if same else 5.2, mfc=ORANGE, mec="white", mew=0.5, zorder=4)
-        for x, val, b in ((XN1, d, best[0]), (XN2, u, best[1])):
-            ax.text(x, y0, num(val), va="center", ha="right", fontsize=8.1, color="#B3261E" if val < 0 else INK, fontweight="bold" if val == b or val < 0 else "normal")
-    ax.axvspan(XL[0], 0, color="#FCF3F1", lw=0, zorder=-1); ax.axvline(0, color=INK, lw=0.7, zorder=1)
-    ax.set_xlim(*XL); ax.set_xticks([-4, -2, 0, 2, 4]); ax.set_xlabel("Change in fleet success rate (points)", fontsize=8.6); ax.set_title(title, pad=19, fontsize=9.4); ax.tick_params(labelsize=8.4)
-    for x, m, c in ((XN1 - 0.5, "o", BLUE), (XN2 - 0.5, "s", ORANGE)): ax.plot(x, 0, m, ms=5, mfc=c, mec="white", mew=0.5, zorder=5)
-la.text(-5.25, 5, "worse than\nno update", fontsize=8.2, style="italic", color="#B3261E", va="center", ha="left")
-fig.legend(handles=[Line2D([], [], ls="", marker="o", ms=5.6, mfc=BLUE, mec="white", label="Failures labeled (edge drops them)"), Line2D([], [], ls="", marker="s", ms=5, mfc=ORANGE, mec="white", label="Failures not labeled (edge trains on all)")],
-           loc="lower center", bbox_to_anchor=(LW + 0.2625, 0.905), ncol=2, fontsize=8.6, handletextpad=0.1, columnspacing=1.6, borderaxespad=0.2, frameon=False)
-bs = max(v[3] for v in G.values())
-for k, (y0, _, _, sh) in G.items():
-    r.barh(y0, sh, 0.62, color=BLUE if sh > 10 else "#9DB8D0", lw=0, zorder=2)
-    r.text(sh + 2.5, y0, f"{sh:.0f}%", va="center", fontsize=8.1, color=INK, fontweight="bold" if sh == bs else "normal", zorder=3)
-for a in (la, lb, r): a.set_ylim(y - 0.45, -0.5); a.tick_params(labelleft=False)
-[t.spines[k].set_visible(False) for k in t.spines]; t.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
-[r.axvline(v, color="#E9E9E9", lw=0.5, zorder=0) for v in (25, 50, 75)]; r.set_xlim(0, 146); r.set_xticks([0, 50, 100]); r.set_xlabel("Takeovers uploaded (%)", fontsize=8.6); r.set_title("(c) Tight uplink", pad=19, fontsize=9.4); r.tick_params(labelsize=8.4)
-O.mkdir(exist_ok=True); fig.savefig(O / "fleet.pdf", bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+        G[k] = ((gain(cal[k, 300, False]), gain(cal[k, 300, True])), (gain(tig[k, False]), gain(tig[k, True])), 100 * mean(x["tk_share"] for x in tig[k, False]))
+        print(f"{h:18s} {lab:34s} larger {G[k][0][0]:+.2f} {G[k][0][1]:+.2f}  tight {G[k][1][0]:+.2f} {G[k][1][1]:+.2f}  takeovers {G[k][2]:.1f}")
+
+
+def fleet_chart(col, name, takeovers):
+    FH = 0.76 + 0.136 * UNITS; FB, FA = 0.52 / FH, 1 - 0.78 / FH; LW, AW = 0.485, 0.275 if takeovers else 0.345
+    fig = plt.figure(figsize=(3.5, FH)); t = fig.add_axes((0.0, FB, LW, FA)); a = fig.add_axes((LW, FB, AW, FA), sharey=t); y = 0
+    X = (-2.3, 4.9); span = X[1] - X[0]; cols = [1.0 + c / AW for c in ((0.085, 0.165, 0.245) if takeovers else (0.085, 0.165))]      # number columns, in axes fractions
+    best = (max(v[col][0] for v in G.values()), max(v[col][1] for v in G.values())); bs = max(v[2] for v in G.values())
+    tr = a.get_yaxis_transform()
+    for h, rows in ROWS:
+        strip((t, a), y, h)
+        if y == 0:
+            for cx, m, c in ((cols[0], "o", BLUE), (cols[1], "s", ORANGE)): a.plot(cx - 0.035 / AW, y, m, ms=4.6, mfc=c, mec="white", mew=0.5, transform=tr, clip_on=False, zorder=5)
+            if takeovers: a.text(cols[2], y, "%", va="center", ha="right", fontsize=7.8, color=GRAY, transform=tr, clip_on=False)
+        y += 1
+        for k, lab in rows:
+            d, u = G[k][col]
+            t.text(0.04, y, lab, va="center", ha="left", fontsize=7.7, color=INK, transform=t.get_yaxis_transform())
+            a.plot([u, d], [y, y], color="#BDBDBD", lw=1.5, zorder=2, solid_capstyle="round")
+            same = abs(d - u) < .15      # draw equal values as a square inside a larger circle
+            a.plot(d, y, "o", ms=7.6 if same else 5.4, mfc=BLUE, mec="white", mew=0.5, zorder=3); a.plot(u, y, "s", ms=3.6 if same else 4.8, mfc=ORANGE, mec="white", mew=0.5, zorder=4)
+            for cx, val, bb in ((cols[0], d, best[0]), (cols[1], u, best[1])):
+                a.text(cx, y, num(val), va="center", ha="right", fontsize=7.6, color="#B3261E" if val < 0 else INK, fontweight="bold" if val == bb or val < 0 else "normal", transform=tr, clip_on=False)
+            if takeovers: a.text(cols[2], y, f"{G[k][2]:.0f}", va="center", ha="right", fontsize=7.6, color=INK, fontweight="bold" if G[k][2] == bs else "normal", transform=tr, clip_on=False)
+            y += 1
+    a.axvspan(X[0], 0, color="#FCF3F1", lw=0, zorder=-1); a.axvline(0, color=INK, lw=0.7, zorder=1)
+    a.set_xlim(*X); a.set_xticks([-2, 0, 2, 4]); a.tick_params(labelsize=7.8, labelleft=False); a.set_ylim(y - 0.45, -0.5)
+    a.set_xlabel("Change in fleet\nsuccess rate (points)", fontsize=8.0, labelpad=2)
+    [t.spines[k].set_visible(False) for k in t.spines]; t.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
+    fig.legend(handles=[Line2D([], [], ls="", marker="o", ms=5.2, mfc=BLUE, mec="white", label="Failures labeled"), Line2D([], [], ls="", marker="s", ms=4.6, mfc=ORANGE, mec="white", label="Failures not labeled")] +
+               ([Line2D([], [], ls="", marker="", label="%: takeovers uploaded")] if takeovers else []),
+               loc="lower left", bbox_to_anchor=(0.0, 1 - 0.27 / FH), ncol=3, fontsize=7.6, handletextpad=0.1, columnspacing=0.9, borderaxespad=0.0, frameon=False)
+    fig.savefig(O / name, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
+fleet_chart(0, "fleet_larger.pdf", False); fleet_chart(1, "fleet_tight.pdf", True)

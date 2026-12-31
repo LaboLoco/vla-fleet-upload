@@ -15,9 +15,11 @@ NumPy 2.5 and Matplotlib 3.11.
 The `results/` folder holds the raw results used in the article. To redraw the figures from them:
 
 ```bash
-python fig_fleet.py      # Fig. 3, writes figures/fleet.pdf and prints every value
-python fig_network.py    # Fig. 4, writes figures/network.pdf and prints every value
+python fig_fleet.py      # Figs. 3 and 4, writes figures/fleet_larger.pdf and figures/fleet_tight.pdf and prints every value
+python fig_inference.py  # Fig. 5, writes figures/inference.pdf and prints every value, including those the text quotes
 ```
+
+The article shows representative existing methods. `python fig_fleet.py --all` draws every simulated method.
 
 To run the simulations again, run the scripts below. Each writes one file in `results/`. One run (one method,
 one setting, one seed) takes about 15 to 30 seconds on one CPU core, and each script runs up to 8 in
@@ -25,25 +27,25 @@ parallel. Run `inference_rate.py` after `taxonomy.py` and `same_sched.py`, since
 
 | Script | What it runs | Used for |
 |---|---|---|
-| `calib.py` | All methods, larger uplink (300 Mbps) and a 150 Mbps cell | Fig. 3a |
-| `tight.py` | All methods, tight uplink | Fig. 3b, 3c |
-| `taxonomy.py` | More methods, including outcome-and-channel upload, in both uplinks and with new situations | Fig. 3 |
-| `same_sched.py` | Data selection methods with proportional fair scheduling | Fig. 3 |
-| `outcome_robot.py` | Outcome-based selection | Fig. 3 |
-| `rule.py` | Outcome-and-channel upload with compression and other variants | Fig. 3 |
-| `nolabel.py` | Outcome-and-channel upload without a success check | Fig. 3 |
-| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Fig. 4a, Sections III-B and III-D |
-| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 4b, 4c, Section III-E |
-| `ablation.py` | Corrected parts and the scheduler of Eq. (1) added one at a time; similar SNRs within each group, with shared situations | Table II, Sections III-C and III-D |
-| `half_value_and_snr.py` | A corrected part worth 70%, 50% or 30% of the whole takeover; similar SNRs within each group, with shared situations | Table II, Section III-C |
-| `breakeven.py` | A corrected part worth 45%, 40% or 35% of the whole takeover, tight uplink | Table II |
-| `review_checks.py` | No transfer between situations; each group with its own situations and similar SNRs, with and without transfer; corrected parts with proportional fair scheduling instead of Eq. (1) | Table II, Section III-D |
+| `calib.py` | All methods, larger uplink (300 Mbps) and a 150 Mbps cell | Fig. 3 |
+| `tight.py` | All methods, tight uplink | Fig. 4 |
+| `taxonomy.py` | More methods, including outcome-and-channel upload, in both uplinks and with new situations | Figs. 3 and 4 |
+| `same_sched.py` | Data selection methods with proportional fair scheduling | Figs. 3 and 4 |
+| `outcome_robot.py` | Outcome-based selection | Figs. 3 and 4 |
+| `rule.py` | Outcome-and-channel upload with compression and other variants | Figs. 3 and 4 |
+| `nolabel.py` | Outcome-and-channel upload without a success check | `--all` only |
+| `robust.py` | Capacity sweep, a takeover worth only a success, wrong outcome labels | Sections III-B, III-C and IV (text) |
+| `inference_rate.py` | Inference rates from 1 to 12 Mbps per robot | Fig. 5, Section III-C |
+| `ablation.py` | Corrected parts and the scheduler of Eq. (1) added one at a time; similar SNRs within each group, with shared situations | Section III-B (text) |
+| `half_value_and_snr.py` | A corrected part worth 70%, 50% or 30% of the whole takeover; similar SNRs within each group, with shared situations | Section III-B (text) |
+| `breakeven.py` | A corrected part worth 45%, 40% or 35% of the whole takeover, tight uplink | Section III-B (text) |
+| `review_checks.py` | No transfer between situations; each group with its own situations and similar SNRs, with and without transfer; corrected parts with proportional fair scheduling instead of Eq. (1) | Sections III-B and III-C (text) |
 | `robot_filter.py` | Lossy compression and learning-aware scheduling with failures filtered on the robots | not reported in the article |
 | `events.py` | New situations that appear during deployment | not reported in the article |
 | `sweep.py` | One-factor sweeps (number of robots, data rate, overlap) | not reported in the article |
 
 `fleetsim.py` is the simulator. `python fleetsim.py` runs a short demonstration. The method names in the code
-map to the labels of Fig. 3 in `fig_fleet.py`. The code also contains an earlier situation-aware design
+map to the labels of Figs. 3 and 4 in `fig_fleet.py`. The code also contains an earlier situation-aware design
 (`ours`, `ours_*`, `oracle`) that the article mentions but does not show, since it did not perform better.
 
 ## Settings used in the article
